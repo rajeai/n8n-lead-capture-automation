@@ -1,0 +1,272 @@
+{
+  "name": "AT-1: LEAD CAPTURE",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1AOu1hpVMgTcJ85CZ2JweF7izcvSLCmIj7_ZJIf-aRmQ",
+          "mode": "list",
+          "cachedResultName": "Lead capture Automation (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AOu1hpVMgTcJ85CZ2JweF7izcvSLCmIj7_ZJIf-aRmQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2045599759,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AOu1hpVMgTcJ85CZ2JweF7izcvSLCmIj7_ZJIf-aRmQ/edit#gid=2045599759"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        -64
+      ],
+      "id": "dd5646c1-4e9f-4d17-8baf-47eb392f6d27",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "xUZGJBjpitrlXgVo",
+          "name": "Google Sheets Trigger OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['EMAIL ID'] }}",
+        "subject": "Mail Subject: XXXXXXXX",
+        "emailType": "text",
+        "message": "=Hi {{ $json.NAME }},\n\nThanks for joining. \n\nRegards,\nTeam",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        -176
+      ],
+      "id": "3e60eb85-32e4-4d00-bc36-9760a2647a5f",
+      "name": "Send a message",
+      "webhookId": "12bdbf86-8a7b-4605-acbc-0f546c6c48ca",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CCpSUxCVEUefDYHo",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn [$input.all().slice(-1)[0]];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -176,
+        -64
+      ],
+      "id": "de1ccfd6-3c95-4976-951e-5bedb7a8768d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d8d9e68f-5cc8-440e-80b0-0de7f12058a2",
+              "leftValue": "={{ $json['EMAIL ID'] }}",
+              "rightValue": "@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        32,
+        -64
+      ],
+      "id": "13fcc71e-11b7-4d9b-865d-7982c03ad58d",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1AOu1hpVMgTcJ85CZ2JweF7izcvSLCmIj7_ZJIf-aRmQ",
+          "mode": "list",
+          "cachedResultName": "Lead capture Automation (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AOu1hpVMgTcJ85CZ2JweF7izcvSLCmIj7_ZJIf-aRmQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1388502588,
+          "mode": "list",
+          "cachedResultName": "Invalid Emails",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AOu1hpVMgTcJ85CZ2JweF7izcvSLCmIj7_ZJIf-aRmQ/edit#gid=1388502588"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $('Code in JavaScript').item.json.Timestamp }}",
+            "NAME": "={{ $('Code in JavaScript').item.json.NAME }}",
+            "EMAIL ID": "={{ $('Code in JavaScript').item.json['EMAIL ID'] }}",
+            "PHONE NUMBER": "={{ $('Code in JavaScript').item.json['PHONE NUMBER'] }}",
+            "myNewField": "={{ $('Code in JavaScript').item.json.myNewField }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "NAME",
+              "displayName": "NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "EMAIL ID",
+              "displayName": "EMAIL ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "PHONE NUMBER",
+              "displayName": "PHONE NUMBER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "myNewField",
+              "displayName": "myNewField",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        32
+      ],
+      "id": "b54c3121-08c0-40e6-ac60-70327e81604b",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "E7JOibYE7Erd58q2",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "aa1034be-b666-4b9f-8b9e-55174d6ad85c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a3758e84335a2da3493a4f52f4db92edf1902a29c876846c8d7be868e93b839c"
+  },
+  "id": "blpWev8KE6aifZnJ",
+  "tags": []
+}
